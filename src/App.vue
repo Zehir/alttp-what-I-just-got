@@ -77,6 +77,8 @@ onMounted(() => {
 
         {{  alttpMemoryTree.memory }}
         <br><br>
+        {{ alttpMemoryTree.changed }}
+        <br><br>
         {{ alttpMemoryTree.data }}
 
         <!--

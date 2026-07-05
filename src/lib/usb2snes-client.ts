@@ -162,6 +162,45 @@ function parseMemoryTreeBranch<Metadata, Branch extends MemoryTreeBranch<Metadat
     return data;
 }
 
+function isLeafValues(value: LeafValue | LeafValues): value is LeafValues {
+    return typeof value === "object" && value !== null;
+}
+
+interface ChangedLeafValue {
+    path: string[];
+    previous: any;
+    current: any;
+}
+
+function collectChangedLeafPaths(previous: LeafValues, current: LeafValues, path: string[] = []): ChangedLeafValue[] {
+    const modified: ChangedLeafValue[] = [];
+
+    const keys = new Set([...Object.keys(previous), ...Object.keys(current)]);
+    for (const key of keys) {
+        const previousValue = previous[key];
+        const currentValue = current[key];
+        const nextPath = [...path, key];
+
+        if (previousValue === undefined || currentValue === undefined) {
+            if (previousValue !== currentValue) {
+                modified.push({ path: nextPath, previous: previousValue, current: currentValue });
+            }
+            continue;
+        }
+
+        if (isLeafValues(previousValue) && isLeafValues(currentValue)) {
+            modified.push(...collectChangedLeafPaths(previousValue, currentValue, nextPath));
+            continue;
+        }
+
+        if (previousValue !== currentValue) {
+            modified.push({ path: nextPath, previous: previousValue, current: currentValue });
+        }
+    }
+
+    return modified;
+}
+
 const MIN_WATCH_INTERVAL = 1000 / 60;
 
 /**
@@ -540,17 +579,24 @@ export function useUSB2SNES(addr: string, options: UseUSB2SNESOptions = {}) {
         });
 
         var data = ref({});
+        var changed = ref<ChangedLeafValue[]>([]);
+        let previousData: LeafValues | null = null;
 
         watch(memory.value, (newValue) => {
             if (!newValue) {
                 return;
             }
-            data.value = parseMemoryTreeBranch(tree, newValue);
+            const newData = parseMemoryTreeBranch(tree, newValue);
+            changed.value = previousData ? collectChangedLeafPaths(previousData, newData) : [];
+            console.log("changed", JSON.stringify(changed.value));
+            data.value = newData;
+            previousData = newData;
         });
 
         return {
             memory,
-            data
+            data,
+            changed,
         }
     };
 
