@@ -28,5 +28,14 @@
 	"postCreateCommand": "pnpm install && echo alias ll=\\'ls -al\\' >> /home/node/.bashrc",
 	// Configure tool-specific properties.
 	// "customizations": {},
-	"remoteUser": "node"
+	"remoteUser": "node",
+
+    "appPort": [
+        "8080:8080"
+    ],
+    "portsAttributes": {
+        "8080": {
+            "label": "App"
+        }
+    }
 }

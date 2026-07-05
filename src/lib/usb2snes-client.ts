@@ -82,6 +82,86 @@ interface UseMemoryOptions {
     immediate?: boolean;
 }
 
+
+export interface MemoryTree<MetaData = never> extends MemoryTreeBranch<MetaData> {
+    start: number,
+    end: number,
+}
+
+export interface MemoryTreeBranch<MetaData = never> {
+    name: string,
+    content: (MemoryTreeLeaf<MetaData> | MemoryTreeBranch<MetaData>)[]
+}
+
+export interface LeafValues {
+    [key: string]: LeafValue | LeafValues;
+}
+
+export type LeafValue = string | number | boolean | undefined
+export type LeafValueMap = Record<number, LeafValue>
+
+export type LeafParseReturn = "boolean" | "integer" | LeafValueMap
+export type LeafParse = LeafParseReturn | ((value: number) => LeafValue)
+
+export interface MemoryTreeLeaf<MetaData extends any = never> {
+    name: string,
+    offset?: number,
+    bitfield?: number, // Used for bitfields from lower to higher bits, can only be used for boolean values
+    length?: 1 | 2 | 4, // if length is not specified, it is assumed to be 1
+    parse?: LeafParse, // if type is not specified, it is assumed to be boolean
+    metadata?: MetaData
+}
+
+
+function parseMemoryTreeBranch<Metadata, Branch extends MemoryTreeBranch<Metadata>>(branch: Branch, value: DataView, baseOffset: number = 0) {
+    var data: LeafValues = {};
+
+    for (const item of branch.content) {
+        if ("content" in item) {
+            data[item.name] = parseMemoryTreeBranch(item, value, baseOffset);
+        }
+
+        if ("offset" in item && item.offset !== undefined) {
+            const offset = baseOffset + item.offset;
+            const length = item.length ?? 1;
+            const parse = item.parse ?? "boolean";
+            let rawValue: number;
+            switch (length) {
+                case 1:
+                    rawValue = value.getUint8(offset);
+                    break;
+                case 2:
+                    rawValue = value.getUint16(offset, true);
+                    break;
+                case 4:
+                    rawValue = value.getUint32(offset, true);
+                    break;
+            }
+            
+            switch (parse) {
+                case "boolean":
+                    if ("bitfield" in item && item.bitfield !== undefined) {
+                        const bitValue = (rawValue & (1 << item.bitfield)) !== 0;
+                        data[item.name] = bitValue;
+                    } else {
+                        data[item.name] = rawValue !== 0;
+                    }
+                    break;
+                case "integer":
+                    data[item.name] = rawValue;
+                    break;
+                default:
+                    if (typeof parse === "function") {
+                        data[item.name] = parse(rawValue);
+                    } else if (typeof parse === "object") {
+                        data[item.name] = parse[rawValue];
+                    }
+            }
+        }
+    }
+    return data;
+}
+
 const MIN_WATCH_INTERVAL = 1000 / 60;
 
 /**
@@ -376,7 +456,8 @@ export function useUSB2SNES(addr: string, options: UseUSB2SNESOptions = {}) {
         };
 
         const runTick = async () => {
-            if (watcher.stopped || watcher.running) {
+            if (watcher.stopped || watcher.running || status.value !== "ATTACHED") {
+                scheduleNextTick();
                 return;
             }
 
@@ -451,6 +532,30 @@ export function useUSB2SNES(addr: string, options: UseUSB2SNESOptions = {}) {
         };
     };
 
+    const useMemoryTree = <Metadata, Tree extends MemoryTree<Metadata>>(tree: Tree, options: UseMemoryOptions = {}) => {
+
+        var memory = useMemory(tree.start, tree.end - tree.start + 1, {
+            immediate: true,
+            interval: 1000,
+        });
+
+        var data = ref({});
+
+        watch(memory.value, (newValue) => {
+            if (!newValue) {
+                return;
+            }
+            data.value = parseMemoryTreeBranch(tree, newValue);
+        });
+
+        return {
+            memory,
+            data
+        }
+    };
+
+
+
     if (options.autoConnect) {
         void open();
     }
@@ -475,5 +580,6 @@ export function useUSB2SNES(addr: string, options: UseUSB2SNESOptions = {}) {
         createWatcher,
         stopWatcher,
         stopAllWatchers,
+        useMemoryTree,
     };
 }
