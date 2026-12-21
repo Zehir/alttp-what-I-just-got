@@ -11,7 +11,7 @@
 			"extensions": [
 				"antfu.vite",
 				"antfu.goto-alias",
-				"dbaeumer.vscode-eslint",
+				"VoidZero.vite-plus-extension-pack",
 				"Vue.volar",
 				"eamodio.gitlens",
 				"christian-kohler.npm-intellisense",
