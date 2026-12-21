@@ -1,50 +1,50 @@
 {
-  "name": "alttp-what-I-just-got",
-  "version": "1.0.0",
-  "description": "",
-  "keywords": [],
-  "license": "MIT",
-  "author": "",
-  "type": "module",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "vp dev --host 0.0.0.0 --port 8080",
-    "build": "run-p type-check \"build-only {@}\" --",
-    "preview": "vp preview",
-    "build-only": "vp build",
-    "type-check": "vue-tsc --build",
-    "lint": "vp lint",
-    "fmt": "vp fmt",
-    "check": "vp check"
-  },
-  "dependencies": {
-    "@tanstack/vue-virtual": "^3.13.28",
-    "@vueuse/components": "^14.3.0",
-    "@vueuse/core": "^14.3.0",
-    "vue": "^3.5.32"
-  },
-  "devDependencies": {
-    "@antfu/eslint-config": "^9.0.0",
-    "@tsconfig/node24": "^24.0.4",
-    "@types/node": "^24.12.2",
-    "@vitejs/plugin-vue": "^6.0.6",
-    "@vue/tsconfig": "^0.9.1",
-    "npm-run-all2": "^8.0.4",
-    "typescript": "~6.0.0",
-    "unplugin-auto-import": "21.0.0",
-    "unplugin-vue-components": "^32.1.0",
-    "vite": "catalog:",
-    "vite-plugin-pwa": "^1.3.0",
-    "vite-plugin-vue-devtools": "^8.1.1",
-    "vite-plus": "catalog:",
-    "vue-tsc": "^3.2.6"
-  },
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "^11.6.0",
-      "onFail": "download"
+    "name": "alttp-what-I-just-got",
+    "version": "1.0.0",
+    "description": "",
+    "keywords": [],
+    "license": "MIT",
+    "author": "",
+    "type": "module",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "dev": "vp dev --host 0.0.0.0 --port 8080",
+        "type-check": "tsc --build --runExternalCode",
+        "build": "tsc --build --runExternalCode && vp build",
+        "preview": "vp preview",
+        "lint": "sh scripts/tsrs-env.sh vp lint",
+        "fmt": "vp fmt",
+        "check": "sh scripts/tsrs-env.sh vp check"
+    },
+    "dependencies": {
+        "@tanstack/vue-virtual": "^3.14.4",
+        "@vueuse/components": "^15.1.0",
+        "@vueuse/core": "^15.1.0",
+        "vue": "^3.5.48"
+    },
+    "devDependencies": {
+        "@tsconfig/node24": "^24.0.6",
+        "@types/node": "^24.19.5",
+        "@vitejs/plugin-vue": "^6.1.2",
+        "@vue/content-mapper": "4.0.0-alpha.15",
+        "@vue/tsconfig": "^0.9.1",
+        "typescript": "~7.1.2",
+        "unplugin-auto-import": "21.1.0",
+        "unplugin-vue-components": "^32.1.0",
+        "vite": "catalog:",
+        "vite-plugin-pwa": "^2.0.0",
+        "vite-plugin-vue-devtools": "^8.2.1",
+        "vite-plus": "catalog:"
+    },
+    "optionalDependencies": {
+        "@tsrs/linux-arm64-musl": "7.1.0-rc.5"
+    },
+    "devEngines": {
+        "packageManager": {
+            "name": "pnpm",
+            "version": "^11.6.0",
+            "onFail": "download"
+        }
     }
-  }
 }

@@ -89,11 +89,12 @@ Codespaces without installing anything locally.
 ```sh
 pnpm install       # install dependencies
 pnpm dev           # dev server at http://localhost:8080
-pnpm build         # type-check (vue-tsc) + production build
+pnpm build         # type-check (tsc + @vue/content-mapper) + production build
+pnpm type-check    # type-check only, .vue files included
 pnpm preview       # serve the build locally
-pnpm lint          # lint (oxlint, type-aware)
+pnpm lint          # lint (oxlint, type-aware; .vue types not checked yet)
 pnpm fmt           # format the code
-pnpm check         # lint + format + types
+pnpm check         # format + lint
 ```
 
 The dev server listens on `0.0.0.0:8080`, so it can be reached from another
